@@ -14,9 +14,16 @@
 #include <signal.h>
 #include <unistd.h>
 
-// #include "uni_vga.h"
 #include "fbabgr8888.h"
 #include "sipeed_logo.h"
+#include "ffmpeg_dynamic.h"
+
+// FFmpeg 解码器函数声明
+int32_t open_input_output_files(const char* input_name, const char* output_name);
+int32_t init_audio_decoder(const char* audio_codec);
+int32_t audio_decoding();
+void destroy_audio_decoder();
+void close_input_output_files();
 
 // 检查文件是否存在
 int file_exists(const char *filename) {
@@ -254,7 +261,7 @@ int main(int argc, char *argv[])
     }
 
 
-    // 解析命令行参数（支持 -v/--verbose、-i/--input，或位置参数）
+    // 解析命令行参数（支持 -v/--verbose、-i/--input）
     for (i = 1; i < argc; i++) {
         if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0) {
             verbose = 1;
@@ -262,17 +269,14 @@ int main(int argc, char *argv[])
             input_file = argv[++i];
         } else if (strncmp(argv[i], "--input=", 8) == 0) {
             input_file = argv[i] + 8;
-        } else if (argv[i][0] != '-' && input_file == NULL) {
-            // 第一个非选项参数作为输入文件
-            input_file = argv[i];
         }
     }
     
     // 检查是否提供了输入文件
     if (input_file == NULL) {
         fprintf(stderr, "错误: 请提供音频文件路径或文件名\n");
-        fprintf(stderr, "用法: %s [-v|--verbose] [-i 路径/文件或--input=路径/文件] [位置参数输入文件]\n", argv[0]);
-        fprintf(stderr, "支持的格式: .mp3, .aac, .flac, .ogg\n");
+        fprintf(stderr, "用法: %s [-v|--verbose] [-i 路径/文件或--input=路径/文件]\n", argv[0]);
+        fprintf(stderr, "支持的格式: .mp3, .aac\n");
         return 1;
     }
 
@@ -302,26 +306,78 @@ int main(int argc, char *argv[])
     fprintf(stderr, "output_file = '%s'\n", output_file);
     // free(filename);
     
-    // 构建ffmpeg命令
-    if (verbose) {
-        snprintf(command, sizeof(command), "ffmpeg -i \"%s\" -v verbose -ar 48000 -ac 1 \"%s\"", input_path, output_file);
-        printf("执行命令: %s\n", command);
-    } else {
-        snprintf(command, sizeof(command), "ffmpeg -i \"%s\" -v error -ar 48000 -ac 1 \"%s\"", input_path, output_file);
-    }
-    
-    // 执行命令
-    printf("正在将 '%s' 转换为 '%s'...\n", input_path, output_file);
-    
-    int result = system(command);
-    
-    if (result == 0) {
-        printf("转换成功: '%s' 已保存\n", output_file);
+    // 尝试使用动态加载的 FFmpeg 库进行解码
+    printf("动态加载 FFmpeg 库...\n");
+    if (load_ffmpeg_libraries() == 0) {  
+        printf("正在将 '%s' 转换为 '%s'...\n", input_path, output_file);
+        
+        // 打开输入输出文件
+        if (open_input_output_files(input_path, output_file) != 0) {
+            fprintf(stderr, "无法打开输入或输出文件\n");
+            unload_ffmpeg_libraries();
+            free(input_path);
+            return 1;
+        }
+        
+        // 确定音频格式
+        const char *extension = strrchr(input_path, '.');
+        const char *codec_name = "MP3";  // 默认
+        if (extension) {
+            if (strcmp(extension, ".aac") == 0) {
+                codec_name = "AAC";
+            } else if (strcmp(extension, ".mp3") == 0) {
+                codec_name = "MP3";
+            }
+        }
+        
+        // 初始化解码器
+        if (init_audio_decoder(codec_name) != 0) {
+            close_input_output_files();
+            unload_ffmpeg_libraries();
+            free(input_path);
+            return 1;
+        }
+        
+        // 执行解码
+        int result = audio_decoding();
+        
+        // 清理资源
+        destroy_audio_decoder();
+        close_input_output_files();
+        unload_ffmpeg_libraries();
+        
+        if (result == 0) {
+            printf("转换成功: '%s' 已保存\n", output_file);
+        } else {
+            fprintf(stderr, "音频解码失败\n");
+        }
+        
         free(input_path);
-        return 0;
+        return result;
     } else {
-        fprintf(stderr, "转换失败，ffmpeg返回错误码: %d\n", result);
-        free(input_path);
-        return 1;
+        printf("无法加载 FFmpeg 库，使用系统命令...\n");
+        
+        // 构建ffmpeg命令
+        if (verbose) {
+            snprintf(command, sizeof(command), "ffmpeg -i \"%s\" -v verbose -ar 48000 -ac 1 \"%s\"", input_path, output_file);
+            printf("执行命令: %s\n", command);
+        } else {
+            snprintf(command, sizeof(command), "ffmpeg -i \"%s\" -v error -ar 48000 -ac 1 \"%s\"", input_path, output_file);
+        }
+        
+        // 执行命令
+        printf("正在将 '%s' 转换为 '%s'...\n", input_path, output_file);
+        
+        int result = system(command);
+        
+        if (result == 0) {
+            printf("转换成功: '%s' 已保存\n", output_file);
+            free(input_path);
+            return 0;
+        } else {
+            fprintf(stderr, "转换失败，ffmpeg返回错误码: %d\n", result);
+            free(input_path);
+            return 1;
+        }
     }
 }

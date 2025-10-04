@@ -1,11 +1,12 @@
-TARGET = main
-CC = ../gcc/riscv64-linux-musl-x86_64/bin/riscv64-unknown-linux-musl-gcc
-CFLAGS = -mcpu=c906fdv -march=rv64imafdcv0p7xthead -mcmodel=medany -mabi=lp64d
+# 请在grospeak_lichee_rvnano目录下执行make
 
-# FFmpeg配置选项
-# 如果你有RISC-V版本的FFmpeg，使用下面的路径
-FFMPEG_INCLUDES = -I../libs_rv/ffmpeg/include
-FFMPEG_LIBS = -L../libs_rv/ffmpeg/lib -lavcodec -lavformat -lavutil
+TARGET = main
+CC = /home/yajyusp/桌面/grospeak/gcc/riscv64-linux-musl-x86_64/bin/riscv64-unknown-linux-musl-gcc
+CFLAGS = -mcpu=c906fdv -march=rv64imafdcv0p7xthead -mcmodel=medany -mabi=lp64d -Wall
+
+# FFmpeg配置选项（动态加载）
+FFMPEG_INCLUDES = 
+FFMPEG_LIBS = -ldl
 
 BUILD_DIR = ./build
 
@@ -34,12 +35,19 @@ $(BUILD_DIR)/%.o: ./gui/%.c | $(BUILD_DIR)
 $(BUILD_DIR)/%.o: ./decoder/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-# 链接最终可执行文件
+# 链接最终可执行文件（带自动清理）
 $(BUILD_DIR)/$(TARGET): $(OBJECTS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -o $@ $(OBJECTS) $(FFMPEG_LIBS)
+	@echo "正在链接可执行文件..."
+	@$(CC) $(CFLAGS) -o $@ $(OBJECTS) $(FFMPEG_LIBS) && \
+		(echo "编译成功，清理中间文件..."; rm -f $(OBJECTS)) || \
+		(echo "编译失败，清理中间文件..."; rm -f $(OBJECTS); exit 1)
 
 # 清理构建文件
 clean:
 	rm -rf $(BUILD_DIR)
 
-.PHONY: all clean
+# 清理仅中间文件
+clean-obj:
+	rm -f $(OBJECTS)
+
+.PHONY: all clean clean-obj
