@@ -5,48 +5,48 @@
 #include <stdio.h> 
 #include <stdint.h>
 
-// #include <libavcodec/avcodec.h>
-// #include <libavutil/avutil.h>
+#include <libavcodec/avcodec.h>
+#include <libavutil/avutil.h>
 
 #define TARGET_DL_PATH "/usr/lib/"
 
-// FFmpeg 结构体
-typedef struct AVCodec AVCodec;
-typedef struct AVCodecContext AVCodecContext;
-typedef struct AVFrame AVFrame;
-typedef struct AVPacket AVPacket;
-typedef struct AVCodecParserContext AVCodecParserContext;
+// // FFmpeg 结构体
+// typedef struct AVCodec AVCodec;
+// typedef struct AVCodecContext AVCodecContext;
+// typedef struct AVFrame AVFrame;
+// typedef struct AVPacket AVPacket;
+// typedef struct AVCodecParserContext AVCodecParserContext;
 
-// FFmpeg supported codec id(suffix)
-typedef enum AVCodecID {
-    AV_CODEC_ID_NONE,
-    AV_CODEC_ID_MP3 = 0x15001,
-    AV_CODEC_ID_AAC = 0x15002,
-} AVCodecID;
+// // FFmpeg supported codec id(suffix)
+// typedef enum AVCodecID {
+//     AV_CODEC_ID_NONE,
+//     AV_CODEC_ID_MP3 = 0x15001,
+//     AV_CODEC_ID_AAC = 0x15002,
+// } AVCodecID;
 
-// FFmpeg supported sample format(bytes per sample)
-typedef enum AVSampleFormat {
-    AV_SAMPLE_FMT_NONE = -1,
-    AV_SAMPLE_FMT_U8,
-    AV_SAMPLE_FMT_S16,
-    AV_SAMPLE_FMT_S32,
-    AV_SAMPLE_FMT_FLT,
-    AV_SAMPLE_FMT_DBL,
-    AV_SAMPLE_FMT_U8P,
-    AV_SAMPLE_FMT_S16P,
-    AV_SAMPLE_FMT_S32P,
-    AV_SAMPLE_FMT_FLTP,
-    AV_SAMPLE_FMT_DBLP,
-} AVSampleFormat;
+// // FFmpeg supported sample format(bytes per sample)
+// typedef enum AVSampleFormat {
+//     AV_SAMPLE_FMT_NONE = -1,
+//     AV_SAMPLE_FMT_U8,
+//     AV_SAMPLE_FMT_S16,
+//     AV_SAMPLE_FMT_S32,
+//     AV_SAMPLE_FMT_FLT,
+//     AV_SAMPLE_FMT_DBL,
+//     AV_SAMPLE_FMT_U8P,
+//     AV_SAMPLE_FMT_S16P,
+//     AV_SAMPLE_FMT_S32P,
+//     AV_SAMPLE_FMT_FLTP,
+//     AV_SAMPLE_FMT_DBLP,
+// } AVSampleFormat;
 
-// 错误码定义
-#define AVERROR(e) (-(e))
-#define EAGAIN       11
-#define AVERROR_EOF  AVERROR(5)
+// // 错误码定义
+// #define AVERROR(e) (-(e))
+// #define EAGAIN       11
+// #define AVERROR_EOF  AVERROR(5)
 
-// 常量定义
-#define AV_NOPTS_VALUE          ((int64_t)0x8000000000000000LL)
-#define AV_INPUT_BUFFER_PADDING_SIZE 64
+// // 常量定义
+// #define AV_NOPTS_VALUE          ((int64_t)0x8000000000000000LL)
+// #define AV_INPUT_BUFFER_PADDING_SIZE 64
 
 // 动态加载的库句柄
 extern void *libavcodec_handle;
@@ -89,38 +89,38 @@ extern avcodec_send_packet_func avcodec_send_packet_ptr;
 extern avcodec_receive_frame_func avcodec_receive_frame_ptr;
 extern av_get_bytes_per_sample_func av_get_bytes_per_sample_ptr;
 
-// 基本结构体定义（简化版本）
-struct AVFrame {
-    uint8_t *data[8];
-    int linesize[8];
-    int nb_samples;
-    int channels;
-    enum AVSampleFormat format;
-    // 其他字段根据需要添加
-};
+// // 基本结构体定义（简化版本）
+// struct AVFrame {
+//     uint8_t *data[8];
+//     int linesize[8];
+//     int nb_samples;
+//     int channels;
+//     enum AVSampleFormat format;
+//     // 其他字段根据需要添加
+// };
 
-struct AVPacket {
-    uint8_t *data;
-    int size;
-    // 其他字段根据需要添加
-};
+// struct AVPacket {
+//     uint8_t *data;
+//     int size;
+//     // 其他字段根据需要添加
+// };
 
-struct AVCodecContext {
-    enum AVSampleFormat sample_fmt;
-    int channels;
-    int sample_rate;
-    // 其他字段根据需要添加
-};
+// struct AVCodecContext {
+//     enum AVSampleFormat sample_fmt;
+//     int channels;
+//     int sample_rate;
+//     // 其他字段根据需要添加
+// };
 
-struct AVCodec {
-    enum AVCodecID id;  
-    // 其他字段根据需要添加
-};
+// struct AVCodec {
+//     enum AVCodecID id;  
+//     // 其他字段根据需要添加
+// };
 
-// 函数声明
-int load_ffmpeg_libraries(void);
-void unload_ffmpeg_libraries(void);
-int ffmpeg_is_loaded(void);
+// // 函数声明
+// int load_ffmpeg_libraries(void);
+// void unload_ffmpeg_libraries(void);
+// int ffmpeg_is_loaded(void);
 
 // 宏定义用于简化函数调用
 #define avcodec_find_decoder(id) avcodec_find_decoder_ptr(id)
