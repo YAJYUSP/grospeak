@@ -70,14 +70,11 @@ SRC_DIRS = ./project \
            ./gui/lvgl/src/misc \
            ./gui/lvgl/src/widgets \
            ./gui/lvgl/examples/porting \
+		   ./gui/lvgl/demos \
+		   ./gui/lvgl/demos/music \
+		   ./gui/lvgl/demos/music/assets \
            ./decoder
 
-# # 源文件搜索目录
-# SRC_DIRS = ./project \
-#            ./gui/fb \
-#            ./gui/lvgl/src/ \
-#            ./gui/lvgl/examples/porting \
-#            ./decoder
 # 头文件包含目录(只需主要目录,头文件用相对路径包含)
 INCLUDES = -I./project \
            -I./gui/fb \

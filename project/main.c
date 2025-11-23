@@ -19,6 +19,7 @@
 #include "ffmpeg_dynamic.h"
 
 #include "lvgl.h"
+#include "demos/lv_demos.h"
 
 // FFmpeg 解码器函数声明
 int32_t open_input_output_files(const char* input_name, const char* output_name);
@@ -58,38 +59,23 @@ char* get_filename_without_ext(const char *path) {
 
 int main(int argc, char *argv[])
 {
-    int verbose = 0;
-    char *input_file = NULL;
-    char *input_path = NULL;
-    char output_file[512];
-    char command[1024];
+    // int verbose = 0;
+    // char *input_file = NULL;
+    // char *input_path = NULL;
+    // char output_file[512];
+    // char command[1024];
 
     fprintf(stdout, "LVGL 初始化开始\n");
-    lv_init();                             // LVGL 初始化
-    lv_port_disp_init();                   // 注册LVGL的显示任务
-    // lv_port_indev_init();                  // 注册LVGL的触屏检测任务
+    lv_init();                                  // LVGL 初始化
+    lv_port_disp_init();                        // 注册LVGL的显示任务
+    // lv_port_indev_init();                    // 注册LVGL的触屏检测任务
     fprintf(stdout, "LVGL 初始化完成\n");
-    // 按钮
-    lv_obj_t *myBtn = lv_btn_create(lv_scr_act());                               // 创建按钮; 父对象：当前活动屏幕
-    lv_obj_set_pos(myBtn, 10, 10);                                               // 设置坐标
-    lv_obj_set_size(myBtn, 120, 50);                                             // 设置大小
-   
-    // 按钮上的文本
-    lv_obj_t *label_btn = lv_label_create(myBtn);                                // 创建文本标签，父对象：上面的btn按钮
-    lv_obj_align(label_btn, LV_ALIGN_CENTER, 0, 0);                              // 对齐于：父对象
-    lv_label_set_text(label_btn, "Test");                                        // 设置标签的文本
- 
-    // 独立的标签
-    lv_obj_t *myLabel = lv_label_create(lv_scr_act());                           // 创建文本标签; 父对象：当前活动屏幕
-    lv_label_set_text(myLabel, "Hello world!");                                  // 设置标签的文本
-    lv_obj_align(myLabel, LV_ALIGN_CENTER, 0, 0);                                // 对齐于：父对象
-    lv_obj_align_to(myBtn, myLabel, LV_ALIGN_OUT_TOP_MID, 0, -20);               // 对齐于：某对象
-
+    lv_demo_music();
     fprintf(stdout, "LVGL 界面创建完成\n");
     while (1) {
-        lv_tick_inc(5);
-        usleep(5000);
-        fprintf(stdout, "in while 1\n");
+        lv_task_handler();
+		usleep(1000);
+		lv_tick_inc(1);
     }
     // /* 注册framebuffer设备*/
     // int fbfd = -1;
@@ -144,124 +130,124 @@ int main(int argc, char *argv[])
     //     dst += (fb.fix_info.line_length / sizeof(uint32_t));  // 移动到framebuffer下一行
     // }
 
-    int i = 0;
-    // 解析命令行参数（支持 -v/--verbose、-i/--input）
-    for (i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0) {
-            verbose = 1;
-        } else if (strcmp(argv[i], "-i") == 0 && i + 1 < argc) {
-            input_file = argv[++i];
-        } else if (strncmp(argv[i], "--input=", 8) == 0) {
-            input_file = argv[i] + 8;
-        }
-    }
+    // int i = 0;
+    // // 解析命令行参数（支持 -v/--verbose、-i/--input）
+    // for (i = 1; i < argc; i++) {
+    //     if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0) {
+    //         verbose = 1;
+    //     } else if (strcmp(argv[i], "-i") == 0 && i + 1 < argc) {
+    //         input_file = argv[++i];
+    //     } else if (strncmp(argv[i], "--input=", 8) == 0) {
+    //         input_file = argv[i] + 8;
+    //     }
+    // }
     
-    // 检查是否提供了输入文件
-    if (input_file == NULL) {
-        fprintf(stderr, "错误: 请提供音频文件路径或文件名\n");
-        fprintf(stderr, "用法: %s [-v|--verbose] [-i 路径/文件或--input=路径/文件]\n", argv[0]);
-        fprintf(stderr, "支持的格式: .mp3, .aac\n");
-        return 1;
-    }
+    // // 检查是否提供了输入文件
+    // if (input_file == NULL) {
+    //     fprintf(stderr, "错误: 请提供音频文件路径或文件名\n");
+    //     fprintf(stderr, "用法: %s [-v|--verbose] [-i 路径/文件或--input=路径/文件]\n", argv[0]);
+    //     fprintf(stderr, "支持的格式: .mp3, .aac\n");
+    //     return 1;
+    // }
 
-    // 规范化为绝对路径（若失败则原样使用）
-    input_path = realpath(input_file, NULL);
-    if (input_path == NULL) {
-        input_path = strdup(input_file);
-    }
+    // // 规范化为绝对路径（若失败则原样使用）
+    // input_path = realpath(input_file, NULL);
+    // if (input_path == NULL) {
+    //     input_path = strdup(input_file);
+    // }
 
-    // 检查文件是否存在
-    if (!file_exists(input_path)) {
-        fprintf(stderr, "错误: 文件 '%s' 不存在\n", input_path);
-        free(input_path);
-        return 1;
-    }
+    // // 检查文件是否存在
+    // if (!file_exists(input_path)) {
+    //     fprintf(stderr, "错误: 文件 '%s' 不存在\n", input_path);
+    //     free(input_path);
+    //     return 1;
+    // }
 
-    // 检查文件扩展名是否合法
-    if (!is_valid_extension(input_path)) {
-        fprintf(stderr, "错误: 不支持的文件格式，仅支持 .mp3, .aac, .flac, .ogg\n");
-        free(input_path);
-        return 1;
-    }
+    // // 检查文件扩展名是否合法
+    // if (!is_valid_extension(input_path)) {
+    //     fprintf(stderr, "错误: 不支持的文件格式，仅支持 .mp3, .aac, .flac, .ogg\n");
+    //     free(input_path);
+    //     return 1;
+    // }
  
-    // 生成输出文件名
-    char *filename = get_filename_without_ext(input_path);
-    snprintf(output_file, sizeof(output_file), "%s.wav", filename);
-    fprintf(stderr, "output_file = '%s'\n", output_file);
-    // free(filename);
+    // // 生成输出文件名
+    // char *filename = get_filename_without_ext(input_path);
+    // snprintf(output_file, sizeof(output_file), "%s.wav", filename);
+    // fprintf(stderr, "output_file = '%s'\n", output_file);
+    // // free(filename);
     
-    // 尝试使用动态加载的 FFmpeg 库进行解码
-    printf("动态加载 FFmpeg 库...\n");
-    if (load_ffmpeg_libraries() == 0) {  
-        printf("正在将 '%s' 转换为 '%s'...\n", input_path, output_file);
+    // // 尝试使用动态加载的 FFmpeg 库进行解码
+    // printf("动态加载 FFmpeg 库...\n");
+    // if (load_ffmpeg_libraries() == 0) {  
+    //     printf("正在将 '%s' 转换为 '%s'...\n", input_path, output_file);
         
-        // 打开输入输出文件
-        if (open_input_output_files(input_path, output_file) != 0) {
-            fprintf(stderr, "无法打开输入或输出文件\n");
-            unload_ffmpeg_libraries();
-            free(input_path);
-            return 1;
-        }
+    //     // 打开输入输出文件
+    //     if (open_input_output_files(input_path, output_file) != 0) {
+    //         fprintf(stderr, "无法打开输入或输出文件\n");
+    //         unload_ffmpeg_libraries();
+    //         free(input_path);
+    //         return 1;
+    //     }
         
-        // 确定音频格式
-        const char *extension = strrchr(input_path, '.');
-        const char *codec_name = "MP3";  // 默认
-        if (extension) {
-            if (strcmp(extension, ".aac") == 0) {
-                codec_name = "AAC";
-            } else if (strcmp(extension, ".mp3") == 0) {
-                codec_name = "MP3";
-            }
-        }
+    //     // 确定音频格式
+    //     const char *extension = strrchr(input_path, '.');
+    //     const char *codec_name = "MP3";  // 默认
+    //     if (extension) {
+    //         if (strcmp(extension, ".aac") == 0) {
+    //             codec_name = "AAC";
+    //         } else if (strcmp(extension, ".mp3") == 0) {
+    //             codec_name = "MP3";
+    //         }
+    //     }
         
-        // 初始化解码器
-        if (init_audio_decoder(codec_name) != 0) {
-            close_input_output_files();
-            unload_ffmpeg_libraries();
-            free(input_path);
-            return 1;
-        }
+    //     // 初始化解码器
+    //     if (init_audio_decoder(codec_name) != 0) {
+    //         close_input_output_files();
+    //         unload_ffmpeg_libraries();
+    //         free(input_path);
+    //         return 1;
+    //     }
         
-        // 执行解码
-        int result = audio_decoding();
+    //     // 执行解码
+    //     int result = audio_decoding();
         
-        // 清理资源
-        destroy_audio_decoder();
-        close_input_output_files();
-        unload_ffmpeg_libraries();
+    //     // 清理资源
+    //     destroy_audio_decoder();
+    //     close_input_output_files();
+    //     unload_ffmpeg_libraries();
         
-        if (result == 0) {
-            printf("转换成功: '%s' 已保存\n", output_file);
-        } else {
-            fprintf(stderr, "音频解码失败\n");
-        }
+    //     if (result == 0) {
+    //         printf("转换成功: '%s' 已保存\n", output_file);
+    //     } else {
+    //         fprintf(stderr, "音频解码失败\n");
+    //     }
         
-        free(input_path);
-        return result;
-    } else {
-        printf("无法加载 FFmpeg 库，使用系统命令...\n");
+    //     free(input_path);
+    //     return result;
+    // } else {
+    //     printf("无法加载 FFmpeg 库，使用系统命令...\n");
         
-        // 构建ffmpeg命令
-        if (verbose) {
-            snprintf(command, sizeof(command), "ffmpeg -i \"%s\" -v verbose -ar 48000 -ac 1 \"%s\"", input_path, output_file);
-            printf("执行命令: %s\n", command);
-        } else {
-            snprintf(command, sizeof(command), "ffmpeg -i \"%s\" -v error -ar 48000 -ac 1 \"%s\"", input_path, output_file);
-        }
+    //     // 构建ffmpeg命令
+    //     if (verbose) {
+    //         snprintf(command, sizeof(command), "ffmpeg -i \"%s\" -v verbose -ar 48000 -ac 1 \"%s\"", input_path, output_file);
+    //         printf("执行命令: %s\n", command);
+    //     } else {
+    //         snprintf(command, sizeof(command), "ffmpeg -i \"%s\" -v error -ar 48000 -ac 1 \"%s\"", input_path, output_file);
+    //     }
         
-        // 执行命令
-        printf("正在将 '%s' 转换为 '%s'...\n", input_path, output_file);
+    //     // 执行命令
+    //     printf("正在将 '%s' 转换为 '%s'...\n", input_path, output_file);
         
-        int result = system(command);
+    //     int result = system(command);
         
-        if (result == 0) {
-            printf("转换成功: '%s' 已保存\n", output_file);
-            free(input_path);
-            return 0;
-        } else {
-            fprintf(stderr, "转换失败，ffmpeg返回错误码: %d\n", result);
-            free(input_path);
-            return 1;
-        }
-    }
+    //     if (result == 0) {
+    //         printf("转换成功: '%s' 已保存\n", output_file);
+    //         free(input_path);
+    //         return 0;
+    //     } else {
+    //         fprintf(stderr, "转换失败，ffmpeg返回错误码: %d\n", result);
+    //         free(input_path);
+    //         return 1;
+    //     }
+    // }
 }
