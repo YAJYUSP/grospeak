@@ -20,42 +20,46 @@
 
 #include "lvgl.h"
 #include "demos/lv_demos.h"
+#include "display/fbdev.h"                    
+#include "indev/evdev.h"
 
-// FFmpeg 解码器函数声明
-int32_t open_input_output_files(const char* input_name, const char* output_name);
-int32_t init_audio_decoder(const char* audio_codec);
-int32_t audio_decoding();
-void destroy_audio_decoder();
-void close_input_output_files();
+// // FFmpeg 解码器函数声明
+// int32_t open_input_output_files(const char* input_name, const char* output_name);
+// int32_t init_audio_decoder(const char* audio_codec);
+// int32_t audio_decoding();
+// void destroy_audio_decoder();
+// void close_input_output_files();
 
-// 检查文件是否存在
-int file_exists(const char *filename) {
-    struct stat buffer;
-    return (stat(filename, &buffer) == 0);
-}
+// // 检查文件是否存在
+// int file_exists(const char *filename) {
+//     struct stat buffer;
+//     return (stat(filename, &buffer) == 0);
+// }
 
-// 检查文件扩展名是否合法
-int is_valid_extension(const char *filename) {
-    const char *extension = strrchr(filename, '.');
-    if (!extension) return 0;
+// // 检查文件扩展名是否合法
+// int is_valid_extension(const char *filename) {
+//     const char *extension = strrchr(filename, '.');
+//     if (!extension) return 0;
     
-    return (strcmp(extension, ".mp3") == 0 ||
-            strcmp(extension, ".aac") == 0 ||
-            strcmp(extension, ".flac") == 0 ||
-            strcmp(extension, ".ogg") == 0);
-}
+//     return (strcmp(extension, ".mp3") == 0 ||
+//             strcmp(extension, ".aac") == 0 ||
+//             strcmp(extension, ".flac") == 0 ||
+//             strcmp(extension, ".ogg") == 0);
+// }
 
-// 获取文件名（不含扩展名）
-char* get_filename_without_ext(const char *path) {
-    char *str_copy = strdup(path);
-    char *filename = basename(str_copy);
-    char *filename_copy = strdup(filename);
+// // 获取文件名（不含扩展名）
+// char* get_filename_without_ext(const char *path) {
+//     char *str_copy = strdup(path);
+//     char *filename = basename(str_copy);
+//     char *filename_copy = strdup(filename);
 
-    char *dot = strrchr(filename_copy, '.');
-    if (dot) *dot = '\0';
-    free(str_copy);
-    return filename_copy;
-}
+//     char *dot = strrchr(filename_copy, '.');
+//     if (dot) *dot = '\0';
+//     free(str_copy);
+//     return filename_copy;
+// }
+#define DISP_BUF_SIZE (128 * 1024)
+
 
 int main(int argc, char *argv[])
 {
@@ -65,10 +69,50 @@ int main(int argc, char *argv[])
     // char output_file[512];
     // char command[1024];
 
-    fprintf(stdout, "LVGL 初始化开始\n");
-    lv_init();                                  // LVGL 初始化
-    lv_port_disp_init();                        // 注册LVGL的显示任务
-    // lv_port_indev_init();                    // 注册LVGL的触屏检测任务
+    fprintf(stdout, "lv_init\n");
+
+    /*LittlevGL init*/
+    lv_init();
+
+    fprintf(stdout, "fbdev_init\n");
+    /*Linux frame buffer device init*/
+    fbdev_init();
+
+    fprintf(stdout, "disp_buf_init\n");
+    /*A small buffer for LittlevGL to draw the screen's content*/
+    static lv_color_t buf[DISP_BUF_SIZE];
+
+    /*Initialize a descriptor for the buffer*/
+    static lv_disp_draw_buf_t disp_buf;
+    lv_disp_draw_buf_init(&disp_buf, buf, NULL, DISP_BUF_SIZE);
+
+    fprintf(stdout, "disp_drv_init\n");
+    /*Initialize and register a display driver*/
+    static lv_disp_drv_t disp_drv;
+    lv_disp_drv_init(&disp_drv);
+    disp_drv.draw_buf   = &disp_buf;
+    disp_drv.flush_cb   = fbdev_flush;
+    disp_drv.hor_res    = 480;
+    disp_drv.ver_res    = 854;
+    lv_disp_drv_register(&disp_drv);
+
+    fprintf(stdout, "evdev_init\n");
+    evdev_init();
+    static lv_indev_drv_t indev_drv_1;
+    lv_indev_drv_init(&indev_drv_1); /*Basic initialization*/
+    indev_drv_1.type = LV_INDEV_TYPE_POINTER;
+
+    /*This function will be called periodically (by the library) to get the mouse position and state*/
+    indev_drv_1.read_cb = evdev_read;
+    lv_indev_drv_register(&indev_drv_1);
+
+    // 触摸屏不需要鼠标光标，注释掉
+    // /*Set a cursor for the mouse*/
+    // LV_IMG_DECLARE(mouse_cursor_icon)
+    // lv_obj_t * cursor_obj = lv_img_create(lv_scr_act()); /*Create an image object for the cursor */
+    // lv_img_set_src(cursor_obj, &mouse_cursor_icon);           /*Set the image source*/
+    // lv_indev_set_cursor(mouse_indev, cursor_obj);             /*Connect the image  object to the driver*/
+
     fprintf(stdout, "LVGL 初始化完成\n");
     lv_demo_music();
     fprintf(stdout, "LVGL 界面创建完成\n");

@@ -30,55 +30,59 @@ BUILD_DIR = ./build
 # INCLUDES = $(addprefix -I,$(INC_DIRS))
 
 # 源文件搜索目录
-SRC_DIRS = ./project \
-           ./gui/fb \
-           ./gui/lvgl/src/core \
-           ./gui/lvgl/src/draw \
-           ./gui/lvgl/src/draw/sw \
-           ./gui/lvgl/src/extra \
-           ./gui/lvgl/src/extra/layouts/flex \
-		   ./gui/lvgl/src/extra/layouts/grid \
-           ./gui/lvgl/src/extra/others/fragment \
-		   ./gui/lvgl/src/extra/others/gridnav \
-		   ./gui/lvgl/src/extra/others/imgfont \
-		   ./gui/lvgl/src/extra/others/msg \
-		   ./gui/lvgl/src/extra/others/ime \
-		   ./gui/lvgl/src/extra/others/monkey \
-		   ./gui/lvgl/src/extra/others/snapshot \
-		   ./gui/lvgl/src/extra/themes/basic \
-		   ./gui/lvgl/src/extra/themes/mono \
-		   ./gui/lvgl/src/extra/themes/default \
-           ./gui/lvgl/src/extra/widgets/animimg \
-		   ./gui/lvgl/src/extra/widgets/calendar \
-		   ./gui/lvgl/src/extra/widgets/chart \
-		   ./gui/lvgl/src/extra/widgets/colorwheel \
-		   ./gui/lvgl/src/extra/widgets/imgbtn \
-		   ./gui/lvgl/src/extra/widgets/keyboard \
-		   ./gui/lvgl/src/extra/widgets/led \
-		   ./gui/lvgl/src/extra/widgets/list \
-		   ./gui/lvgl/src/extra/widgets/menu \
-		   ./gui/lvgl/src/extra/widgets/meter \
-		   ./gui/lvgl/src/extra/widgets/msgbox \
-		   ./gui/lvgl/src/extra/widgets/span \
-		   ./gui/lvgl/src/extra/widgets/spinbox \
-		   ./gui/lvgl/src/extra/widgets/spinner \
-		   ./gui/lvgl/src/extra/widgets/tabview \
-		   ./gui/lvgl/src/extra/widgets/tileview \
-		   ./gui/lvgl/src/extra/widgets/win \
-           ./gui/lvgl/src/font \
-           ./gui/lvgl/src/hal \
-           ./gui/lvgl/src/misc \
-           ./gui/lvgl/src/widgets \
-           ./gui/lvgl/examples/porting \
-		   ./gui/lvgl/demos \
-		   ./gui/lvgl/demos/music \
-		   ./gui/lvgl/demos/music/assets \
-           ./decoder
+SRC_DIRS =  ./project \
+			./gui/fb \
+			./gui/lvgl/lvgl/src/core \
+			./gui/lvgl/lvgl/src/draw \
+			./gui/lvgl/lvgl/src/draw/sw \
+			./gui/lvgl/lvgl/src/extra \
+			./gui/lvgl/lvgl/src/extra/layouts/flex \
+			./gui/lvgl/lvgl/src/extra/layouts/grid \
+			./gui/lvgl/lvgl/src/extra/others/fragment \
+			./gui/lvgl/lvgl/src/extra/others/gridnav \
+			./gui/lvgl/lvgl/src/extra/others/imgfont \
+			./gui/lvgl/lvgl/src/extra/others/msg \
+			./gui/lvgl/lvgl/src/extra/others/ime \
+			./gui/lvgl/lvgl/src/extra/others/monkey \
+			./gui/lvgl/lvgl/src/extra/others/snapshot \
+			./gui/lvgl/lvgl/src/extra/themes/basic \
+			./gui/lvgl/lvgl/src/extra/themes/mono \
+			./gui/lvgl/lvgl/src/extra/themes/default \
+			./gui/lvgl/lvgl/src/extra/widgets/animimg \
+			./gui/lvgl/lvgl/src/extra/widgets/calendar \
+			./gui/lvgl/lvgl/src/extra/widgets/chart \
+			./gui/lvgl/lvgl/src/extra/widgets/colorwheel \
+			./gui/lvgl/lvgl/src/extra/widgets/imgbtn \
+			./gui/lvgl/lvgl/src/extra/widgets/keyboard \
+			./gui/lvgl/lvgl/src/extra/widgets/led \
+			./gui/lvgl/lvgl/src/extra/widgets/list \
+			./gui/lvgl/lvgl/src/extra/widgets/menu \
+			./gui/lvgl/lvgl/src/extra/widgets/meter \
+			./gui/lvgl/lvgl/src/extra/widgets/msgbox \
+			./gui/lvgl/lvgl/src/extra/widgets/span \
+			./gui/lvgl/lvgl/src/extra/widgets/spinbox \
+			./gui/lvgl/lvgl/src/extra/widgets/spinner \
+			./gui/lvgl/lvgl/src/extra/widgets/tabview \
+			./gui/lvgl/lvgl/src/extra/widgets/tileview \
+			./gui/lvgl/lvgl/src/extra/widgets/win \
+			./gui/lvgl/lvgl/src/font \
+			./gui/lvgl/lvgl/src/hal \
+			./gui/lvgl/lvgl/src/misc \
+			./gui/lvgl/lvgl/src/widgets \
+			./gui/lvgl/lvgl/examples/porting \
+			./gui/lvgl/lvgl/demos \
+			./gui/lvgl/lvgl/demos/music \
+			./gui/lvgl/lvgl/demos/music/assets \
+			./gui/lvgl/lv_drivers/display \
+			./gui/lvgl/lv_drivers/indev \
+           	./decoder
 
-# 头文件包含目录(只需主要目录,头文件用相对路径包含)
+# 头文件包含目录(只需主要目录,代码中的头文件包含时用相对路径,比如 #include "demos/lv_demos.h")
 INCLUDES = -I./project \
            -I./gui/fb \
-           -I./gui/lvgl \
+		   -I./gui/lvgl \
+           -I./gui/lvgl/lvgl \
+		   -I./gui/lvgl/lv_drivers \
            -I./decoder
 		   
 # 递归搜索所有 .c 文件
