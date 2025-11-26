@@ -31,7 +31,6 @@ BUILD_DIR = ./build
 
 # 源文件搜索目录
 SRC_DIRS =  ./project \
-			./gui/fb \
 			./gui/lvgl/lvgl/src/core \
 			./gui/lvgl/lvgl/src/draw \
 			./gui/lvgl/lvgl/src/draw/sw \
@@ -65,12 +64,17 @@ SRC_DIRS =  ./project \
 			./gui/lvgl/lvgl/src/extra/widgets/tabview \
 			./gui/lvgl/lvgl/src/extra/widgets/tileview \
 			./gui/lvgl/lvgl/src/extra/widgets/win \
+			./gui/lvgl/lvgl/src/extra/libs/fsdrv \
+			./gui/lvgl/lvgl/src/extra/libs/png \
 			./gui/lvgl/lvgl/src/font \
 			./gui/lvgl/lvgl/src/hal \
 			./gui/lvgl/lvgl/src/misc \
 			./gui/lvgl/lvgl/src/widgets \
 			./gui/lvgl/lvgl/examples/porting \
 			./gui/lvgl/lvgl/demos \
+			./gui/lvgl/lvgl/demos/benchmark \
+			./gui/lvgl/lvgl/demos/benchmark/assets \
+			./gui/lvgl/lvgl/demos/stress \
 			./gui/lvgl/lvgl/demos/music \
 			./gui/lvgl/lvgl/demos/music/assets \
 			./gui/lvgl/lv_drivers/display \
@@ -79,7 +83,6 @@ SRC_DIRS =  ./project \
 
 # 头文件包含目录(只需主要目录,代码中的头文件包含时用相对路径,比如 #include "demos/lv_demos.h")
 INCLUDES = -I./project \
-           -I./gui/fb \
 		   -I./gui/lvgl \
            -I./gui/lvgl/lvgl \
 		   -I./gui/lvgl/lv_drivers \
